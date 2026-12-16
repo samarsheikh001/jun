@@ -15,6 +15,9 @@
  * this page and click, type and choose on it, with the
  * visitor's Confirm for changes; never inside [data-jun-private] or password/card fields (widget-page-control.js).
  * API: window.JunDesk.open() / .close() / .toggle() / .identify(jwt | { name, email, token? }) / .logout() / .consent(bool) / .registerAction(tool)
+ *      / .setHidden(bool): take the whole widget off this page (button, island, card, open chat) and put it
+ *      back, for a page whose own layout uses that corner, e.g. a full-screen editor (D-159). It stays
+ *      hidden across the site's client-side navigation until setHidden(false); capture keeps running.
  *      / .setTheme("light" | "dark" | "auto" | null): follow the site's own dark mode (D-92); null goes back to
  *      the desk's setting. data-theme="dark" on this tag sets it from the first paint.
  *      / .highlight({ sound? }): the island lifts and glows once, to point at it from your own "Ask our AI"
@@ -447,6 +450,11 @@
       setOpen(true);
     },
     close: () => setOpen(false),
+    // D-159: the page's own layout needs the corner. Closing first, so nothing waits open behind it.
+    setHidden: (h) => {
+      if (h && open) setOpen(false);
+      host.style.display = h ? "none" : "";
+    },
     highlight: (o) => post({ type: "jun:highlight", sound: !!(o && o.sound) }),
     toggle: b.toggle,
     // D-92: "light", "dark" or "auto" (the visitor's system) from the site's own theme switch; null = the desk's.
